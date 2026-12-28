@@ -741,9 +741,8 @@ p{ margin:0; }
 html{ background:#12262d; }
 body{
   background:
-    radial-gradient(1100px 700px at 50% -12%, #1d3a43 0%, rgba(29,58,67,0) 62%),
     radial-gradient(900px 600px at 50% 112%, #0e1f25 0%, rgba(14,31,37,0) 70%),
-    #12262d;
+    #12262d; /* fundo liso atrás da logo: sem mancha/brilho */
   background-attachment: fixed;
   color: var(--ink-100);
 }
