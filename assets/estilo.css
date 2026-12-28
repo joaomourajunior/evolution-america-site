@@ -845,3 +845,9 @@ html, body{ overflow-x:hidden; }
   [style*="grid-template-columns:1fr 1fr"], [style*="grid-template-columns: 1fr 1fr"], [style*="grid-template-columns:1.5fr"]{ grid-template-columns:1fr !important; }
   .modal-card{ padding:28px 18px 22px; }
 }
+
+/* ---------- ver a senha na tela de entrada ---------- */
+.ea-senha{ position:relative; }
+.ea-senha input{ padding-right:112px; }
+.ea-ver-senha{ position:absolute; right:6px; top:50%; transform:translateY(-50%); min-height:40px; padding:6px 12px; border:none; border-radius:8px; background:rgba(212,175,55,.10); color:var(--gold-2); font-family:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.ea-ver-senha:hover{ background:rgba(212,175,55,.18); }

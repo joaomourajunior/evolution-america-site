@@ -111,6 +111,12 @@ async function doLogin(){
   const school = document.getElementById('login-school');
   const username = document.getElementById('login-username').value.trim();
   const password = document.getElementById('login-password').value;
+  if (username === 'owner.master' && !STUDENT_LOGIN_MODE) { // o dono não precisa achar o link do rodapé
+    toggleOwnerMode();
+    document.getElementById('login-username').value = username;
+    document.getElementById('login-password').value = password;
+    return doOwnerLogin();
+  }
   const btn = document.getElementById('login-submit-btn');
   const schoolName = SCHOOLS[school.value] || school.options[school.selectedIndex].text;
 
@@ -442,7 +448,10 @@ function toggleShowPassword(inputId, btn){
   const input = document.getElementById(inputId);
   const showing = input.type === 'text';
   input.type = showing ? 'password' : 'text';
-  btn.textContent = showing ? 'Mostrar' : 'Ocultar';
+  const olho = btn.classList.contains('ea-ver-senha');
+  btn.textContent = (olho ? (showing ? '👁 ' : '🙈 ') : '') + T(showing ? 'Mostrar' : 'Ocultar');
+  btn.setAttribute('aria-label', T(showing ? 'Mostrar senha' : 'Ocultar senha'));
+  input.focus();
 }
 
 function openOwnerEditUser(schoolId, userId, currentUsername, currentName){
