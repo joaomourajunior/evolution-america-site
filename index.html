@@ -10,7 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/estilo.css?v=5">
+<script>/* tela clara/escura antes de desenhar (sem piscar) */try{if(localStorage.getItem('ea-tema')==='claro'){document.documentElement.setAttribute('data-tema','claro');document.querySelector('meta[name=theme-color]').setAttribute('content','#f2f6f5');}}catch(e){}</script>
+<link rel="stylesheet" href="assets/estilo.css?v=6">
 </head>
 <body>
 
@@ -36,7 +37,7 @@
   <div class="login-panel">
     <img class="ea-logo-mobile" src="assets/logo-completo.webp?v=2" width="1200" height="1216" alt="Evolution America">
     <div class="login-card">
-      <div class="ea-lang ea-lang-login" data-ea-lang></div>
+      <div class="ea-login-topo"><div class="ea-lang ea-lang-login" data-ea-lang></div></div>
       <h2 id="login-title">Acessar plataforma</h2>
       <p class="lead" id="login-lead">Selecione sua escola e entre com suas credenciais.</p>
 
@@ -140,8 +141,11 @@
     <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
       <input type="checkbox" id="perm-evoia" style="width:auto;"> EVO IA
     </label>
-    <label style="display:flex;align-items:center;gap:10px;margin-bottom:20px;cursor:pointer;">
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:12px;cursor:pointer;">
       <input type="checkbox" id="perm-tickets" style="width:auto;"> Dúvidas dos Estudantes
+    </label>
+    <label style="display:flex;align-items:center;gap:10px;margin-bottom:20px;cursor:pointer;">
+      <input type="checkbox" id="perm-treinamento" style="width:auto;"> 🎯 TLT Fácil (treinamento da plataforma)
     </label>
     <button class="btn-primary" onclick="confirmSchoolPermissions()">Salvar permissões</button>
   </div>
@@ -329,6 +333,7 @@
       <button class="sb-item" data-nav="evoia"><span class="ic">🤖</span><span class="label">EVO IA</span></button>
       <button class="sb-item" data-nav="relatorios"><span class="ic">📊</span><span class="label">Relatórios</span></button>
       <button class="sb-item" data-nav="config"><span class="ic">⚙️</span><span class="label">Configurações</span></button>
+      <button class="sb-item" data-nav="tlt" onclick="goToTlt()"><span class="ic">🎯</span><span class="label">TLT Fácil</span></button>
     </nav>
 
     <div class="sb-foot">
@@ -551,15 +556,29 @@
           </div>
         </div>
 
+        <div class="course-hero" style="align-items:flex-start;margin-bottom:26px;" id="config-courses-section">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">📦 Cursos da escola</h3>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Estes são os cursos que sua escola contratou. Ligue só os que vai usar agora: os desligados somem das turmas e dos estudantes (o progresso fica guardado).</p>
+            <div class="ea-grade-cursos" id="school-courses-list"></div>
+          </div>
+        </div>
+
         <div class="course-hero" style="align-items:flex-start;" id="config-team-section">
           <div class="info" style="width:100%;">
-            <h3 style="margin-bottom:4px;">Equipe da escola</h3>
-            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Como diretora, você decide o que cada funcionário pode acessar no Painel da Escola. Você pode liberar aos poucos.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:4px;">
+              <h3 style="margin:0;">👥 Equipe da escola</h3>
+              <button class="btn-gold" onclick="schoolNewStaff()">+ Novo funcionário</button>
+            </div>
+            <p style="color:var(--ink-300);font-size:13px;margin-bottom:16px;">Como master da escola, você cria os acessos da equipe, libera senhas, pausa quem saiu e decide o que cada pessoa pode ver — inclusive o TLT Fácil.</p>
             <div class="lesson-list" id="school-team-list"></div>
           </div>
         </div>
 
       </section>
+
+      <!-- ========== VIEW: TLT FÁCIL (escola) ========== -->
+      <section id="view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
 
       <!-- ========== VIEW: EVO IA ========== -->
       <section id="view-evoia" class="subview" style="display:none;">
@@ -613,6 +632,8 @@
 
     <nav class="sb-nav">
       <button class="sb-item active" data-ownernav="schools" onclick="goToOwnerSchools()"><span class="ic">🏫</span><span class="label">Escolas</span></button>
+      <button class="sb-item" data-ownernav="courses" onclick="goToOwnerCourses()"><span class="ic">📦</span><span class="label">Cursos (produtos)</span></button>
+      <button class="sb-item" data-ownernav="tlt" onclick="goToTlt()"><span class="ic">🎯</span><span class="label">TLT Fácil</span></button>
       <button class="sb-item" data-ownernav="suggestions" onclick="goToOwnerSuggestions()"><span class="ic">💡</span><span class="label">Sugestões</span></button>
       <button class="sb-item" data-ownernav="log" onclick="goToOwnerLog()"><span class="ic">🕵️</span><span class="label">Log de auditoria</span></button>
     </nav>
@@ -646,6 +667,7 @@
           <h1>Escolas</h1>
           <div class="desc">Acessos ficam registrados em log privado — a escola nunca é notificada quando você entra.</div>
         </div>
+        <div id="owner-persist-alert"></div>
         <div class="stats" id="owner-schools-stats" style="margin-bottom:22px;"></div>
 
         <div class="course-hero" style="align-items:flex-start;margin-bottom:22px;">
@@ -656,10 +678,16 @@
               <div class="field"><label>Nome da escola</label><input type="text" id="owner-new-school-name" placeholder="Ex: Horizon Academy"></div>
               <div class="field"><label>Cidade</label><input type="text" id="owner-new-school-city" placeholder="Ex: Orlando"></div>
               <div class="field"><label>Estado</label><input type="text" id="owner-new-school-state" placeholder="Ex: FL" maxlength="2" autocapitalize="characters"></div>
-              <div class="field"><label>Nome do administrador</label><input type="text" id="owner-new-admin-name" placeholder="Ex: Ana Diretora"></div>
-              <div class="field"><label>Usuário do administrador</label><input type="text" id="owner-new-admin-username" placeholder="ex: ana.diretora"></div>
+              <div class="field"><label>Nome do dono da escola (master)</label><input type="text" id="owner-new-admin-name" placeholder="Ex: Ana Diretora"></div>
+              <div class="field"><label>Usuário do master</label><input type="text" id="owner-new-admin-username" placeholder="ex: ana.diretora" autocapitalize="none" autocomplete="off"></div>
               <div class="field"><label>Senha inicial</label><input type="text" id="owner-new-admin-password" placeholder="8+ caracteres, letras e números" autocomplete="off"></div>
             </div>
+            <div class="ea-bloco-cursos">
+              <div class="ea-rotulo">Cursos contratados por esta escola</div>
+              <p class="ea-dica">Cada curso é um produto. Marque só o que a escola contratou — você pode mudar depois no detalhe da escola.</p>
+              <div class="ea-cursos-check" id="owner-new-school-courses"></div>
+            </div>
+            <p class="ea-dica">👑 O dono da escola entra com nível master: cria os funcionários, libera senhas e escolhe quais cursos ficam ligados na escola. No 1º acesso, ele cria a própria senha.</p>
             <button class="btn-primary" style="margin-top:8px;" onclick="ownerSubmitNewSchool()">Cadastrar escola</button>
           </div>
         </div>
@@ -675,11 +703,36 @@
           <h1 id="owner-school-detail-name"></h1>
         </div>
         <div id="owner-school-status-box" style="display:flex;align-items:center;gap:14px;margin:14px 0 22px;"></div>
-        <h3 style="margin:24px 0 12px;">Usuários da escola</h3>
+        <div class="course-hero ea-caixa">
+          <div class="info" style="width:100%;">
+            <h3 style="margin-bottom:4px;">📦 Cursos contratados</h3>
+            <p class="ea-dica">Marque os cursos que esta escola comprou. Curso novo chega ligado no ambiente da escola; curso desmarcado sai do ambiente dela (o progresso dos estudantes fica guardado).</p>
+            <div class="ea-cursos-check" id="owner-school-licenses"></div>
+            <button class="btn-primary" onclick="ownerSaveLicenses()">Salvar cursos da escola</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 12px;">
+          <h3 style="margin:0;">Acessos da escola</h3>
+          <button class="btn-ghost" onclick="ownerNewSchoolUser()">👑 + Novo acesso master</button>
+        </div>
         <div class="lesson-list" id="owner-school-users"></div>
         <h3 style="margin:24px 0 12px;">Turmas e estudantes</h3>
         <div class="lesson-list" id="owner-school-classes"></div>
       </section>
+
+      <!-- ========== VIEW: CURSOS (PRODUTOS) ========== -->
+      <section id="owner-view-courses" class="subview" style="display:none;">
+        <div class="page-head">
+          <div class="eyebrow">Catálogo da plataforma</div>
+          <h1>Cursos (produtos)</h1>
+          <div class="desc">Cada curso é um produto que você vende para os donos de escola. Depois de contratado, cada escola liga o curso no próprio ambiente.</div>
+        </div>
+        <div class="hero-actions" style="margin-bottom:20px;"><button class="btn-gold" onclick="ownerNewCourse()">+ Novo curso</button></div>
+        <div class="ea-grade-cursos" id="owner-courses-list"></div>
+      </section>
+
+      <!-- ========== VIEW: TLT FÁCIL (dono) ========== -->
+      <section id="owner-view-tlt" class="subview ea-tlt-view" style="display:none;"></section>
 
       <!-- ========== VIEW: SUGESTÕES ========== -->
       <section id="owner-view-suggestions" class="subview" style="display:none;">
@@ -820,10 +873,12 @@
   </div>
 </div>
 
-<script src="assets/textos.js?v=5"></script>
-<script src="assets/i18n.js?v=3"></script>
+<script src="assets/textos.js?v=6"></script>
+<script src="assets/i18n.js?v=4"></script>
 <script src="jspdf.umd.min.js"></script>
-<script src="assets/app.js?v=5"></script>
+<script src="assets/app.js?v=6"></script>
+<script src="assets/gestao.js?v=1"></script>
+<script src="assets/tlt.js?v=1"></script>
 <div class="ea-fundo-menu" onclick="eaMenu()"></div>
 </body>
 </html>

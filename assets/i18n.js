@@ -117,12 +117,37 @@
     setTimeout(function () { location.reload(); }, 150);
   }
 
-  window.EA = { lang: lang, locale: LOCALE[lang], voz: VOZ[lang], t: t, traduzNo: traduzNo, seletor: seletor, definir: definir, langs: LANGS };
+  // ---- tela clara / escura ----
+  function temaAtual() { return document.documentElement.getAttribute('data-tema') === 'claro' ? 'claro' : 'escuro'; }
+  function rotuloTema(b) {
+    var claro = temaAtual() === 'claro';
+    b.innerHTML = '<span class="ic" aria-hidden="true">' + (claro ? '🌙' : '☀️') + '</span><span class="tx">' + t(claro ? 'Tela escura' : 'Tela clara') + '</span>';
+    b.setAttribute('aria-label', t(claro ? 'Mudar para tela escura' : 'Mudar para tela clara'));
+    b.setAttribute('aria-pressed', claro ? 'true' : 'false');
+  }
+  function trocaTema() {
+    var novo = temaAtual() === 'claro' ? 'escuro' : 'claro';
+    if (novo === 'claro') document.documentElement.setAttribute('data-tema', 'claro'); else document.documentElement.removeAttribute('data-tema');
+    try { localStorage.setItem('ea-tema', novo); } catch (e) {}
+    var meta = document.querySelector('meta[name=theme-color]'); if (meta) meta.setAttribute('content', novo === 'claro' ? '#f2f6f5' : '#12262d');
+    document.querySelectorAll('.ea-tema-b').forEach(rotuloTema);
+  }
+  function botaoTema(el) {
+    if (!el || !el.parentNode || (el.previousElementSibling && el.previousElementSibling.classList.contains('ea-tema-b'))) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'ea-tema-b'; b.setAttribute('data-notr', '');
+    b.onclick = function (e) { e.stopPropagation(); trocaTema(); };
+    rotuloTema(b);
+    el.parentNode.insertBefore(b, el);
+  }
+
+  window.EA = { lang: lang, locale: LOCALE[lang], voz: VOZ[lang], t: t, traduzNo: traduzNo, seletor: seletor, definir: definir, trocaTema: trocaTema, langs: LANGS };
   window.T = t;
 
   function iniciar() {
     carregaDic();
     document.querySelectorAll('[data-ea-lang]').forEach(seletor);
+    document.querySelectorAll('[data-ea-lang]').forEach(botaoTema);
     if (lang !== 'pt-BR') {
       traduzNo(document.body);
       document.title = traduz(document.title);
