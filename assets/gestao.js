@@ -20,7 +20,7 @@ const PAPEL = {
   secretaria: () => T('Secretaria'),
 };
 const papelTxt = (r) => (PAPEL[r] ? PAPEL[r]() : r);
-const LINK_PLATAFORMA = 'https://joaomourajunior.github.io/evolution-america-site/';
+const LINK_PLATAFORMA = /\.up\.railway\.app$/.test(location.hostname) ? location.origin + '/' : 'https://joaomourajunior.github.io/evolution-america-site/';
 
 /* Formulário próprio (várias perguntas numa janela só) — sem prompt/confirm do navegador.
    campos: [{ id, rotulo, tipo: text|password|select|checks|textarea, placeholder, valor, opcoes:[{v,t,on}], obrigatorio, dica }] */

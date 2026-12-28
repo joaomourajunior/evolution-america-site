@@ -4,7 +4,8 @@
    Exemplo: "https://evolution-america-api-production.up.railway.app/api"
    Deixe como está (string vazia) para a plataforma continuar funcionando em
    modo de demonstração local, sem precisar de backend nenhum no ar. */
-const API_BASE_URL = "https://evolution-america-api-production.up.railway.app/api"; // <-- EDITE AQUI quando o backend estiver publicado
+// Endereço da API: no link curto do Railway, o site e a API moram no mesmo endereço (/api).
+const API_BASE_URL = /\.up\.railway\.app$/.test(location.hostname) ? location.origin + "/api" : "https://evolution-america-api-production.up.railway.app/api";
 
 let API_AVAILABLE = false;
 let AUTH_TOKEN = null;
