@@ -759,7 +759,8 @@ html:not(.ea-pronto) body{ animation: ea-mostra 0s 1.5s forwards; }
 .brandmark{ max-width:480px; }
 .ea-logo-completo{ display:block; width:min(430px, 34vw); height:auto; margin:0 auto 6px; }
 .ea-login-sub{ font-size:14.5px; color:var(--ink-300); max-width:400px; margin:0 auto; line-height:1.65; }
-.login-quote{ margin-top:34px; font-size:17px; color:var(--ink-200); }
+.login-quote{ margin-top:30px; font-size:14px; line-height:1.65; color:var(--ink-200); max-width:420px; margin-left:auto; margin-right:auto; }
+.login-quote span{ font-size:12px; }
 .login-card{
   background: rgba(21,44,52,.78);
   border:1px solid rgba(212,175,55,.16);
